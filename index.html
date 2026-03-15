@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市性格匹配测试 | 找到你的灵魂城市</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #e3f2fd 50%, #f3e5f5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #81c784, #64b5f6);
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(129, 199, 132, 0.3);
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+        }
+
+        .header-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #81c784, #64b5f6);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            color: #666;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Question Card */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+        }
+
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, #81c784, #64b5f6);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        /* Options */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 20px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #81c784;
+            background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+            transform: translateX(10px);
+        }
+
+        .option.selected {
+            border-color: #81c784;
+            background: linear-gradient(135deg, #c8e6c9, #bbdefb);
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.3);
+        }
+
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #81c784, #64b5f6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            flex: 1;
+            color: #555;
+            font-size: 1.05em;
+        }
+
+        /* Buttons */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #81c784, #64b5f6);
+            color: white;
+            box-shadow: 0 5px 20px rgba(129, 199, 132, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(129, 199, 132, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            border-color: #81c784;
+            color: #81c784;
+        }
+
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #81c784, #64b5f6, #9575cd);
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .result-city {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .result-match {
+            font-size: 1.5em;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 30px;
+            border-radius: 30px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        .result-body {
+            padding: 40px;
+        }
+
+        .result-section {
+            margin-bottom: 30px;
+        }
+
+        .result-section h3 {
+            color: #81c784;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-section h3::before {
+            content: '✨';
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .tag-type {
+            background: linear-gradient(135deg, #ffe0b2, #ffcc80);
+            color: #e65100;
+        }
+
+        .tag-style {
+            background: linear-gradient(135deg, #b3e5fc, #81d4fa);
+            color: #01579b;
+        }
+
+        .tag-feature {
+            background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+            color: #1b5e20;
+        }
+
+        .result-text {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .match-reason {
+            background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #81c784;
+        }
+
+        /* City Grid */
+        .city-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .city-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .city-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+
+        .city-item-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .city-item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .city-item-tags {
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .welcome-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .welcome-title {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .welcome-desc {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .feature-list {
+            text-align: left;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #e8f5e9, #e3f2fd);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-icon {
+            font-size: 1.5em;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #81c784;
+            animation: fall 3s linear forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+            
+            .result-city {
+                font-size: 2em;
+            }
+            
+            .result-body {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">🏙️</div>
+            <h1>城市性格匹配测试</h1>
+            <p>找到与你灵魂同频的城市，不仅关乎旅行，更关乎生活方式</p>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="card welcome-screen">
+            <div class="welcome-icon">🌟</div>
+            <h2 class="welcome-title">准备好了吗？</h2>
+            <p class="welcome-desc">
+                通过 10 道精心设计的测试题，我们将分析你的性格特质、生活偏好和价值观，
+                为你匹配最适合的城市。这可能是你下一个旅行目的地，也可能是你未来的家。
+            </p>
+            
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">📊</span>
+                    <span><strong>10 道</strong> 精选测试题目</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🎯</span>
+                    <span><strong>16 座</strong> 热门城市候选</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">💯</span>
+                    <span><strong>精准匹配</strong> 度百分比</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">🏷️</span>
+                    <span><strong>深度分析</strong> 城市标签与特色</span>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="startTest()">开始测试</button>
+        </div>
+
+        <!-- Progress -->
+        <div id="progressContainer" class="progress-container hidden">
+            <div class="progress-text">
+                <span>测试进度</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="questionCard" class="card hidden">
+            <span class="question-number">第 <span id="questionNum">1</span> 题 / 共 10 题</span>
+            <h2 class="question-text" id="questionText"></h2>
+            <div class="options" id="optionsContainer"></div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="prevQuestion()" id="prevBtn">上一题</button>
+                <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" disabled>下一题</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="resultScreen" class="hidden">
+            <div class="result-card">
+                <div class="result-header">
+                    <div style="font-size: 4em; margin-bottom: 10px;">🏆</div>
+                    <div class="result-city" id="resultCity"></div>
+                    <div class="result-match">匹配度 <span id="resultMatch"></span></div>
+                </div>
+                <div class="result-body">
+                    <div class="result-section">
+                        <h3>城市标签</h3>
+                        <div class="tags" id="resultTags"></div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>城市氛围与特点</h3>
+                        <p class="result-text" id="resultFeatures"></p>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>匹配理由</h3>
+                        <div class="match-reason">
+                            <p class="result-text" id="resultReason"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="restartTest()">重新测试</button>
+                <button class="btn btn-primary" onclick="viewAllCities()">查看所有城市</button>
+            </div>
+            
+            <!-- All Cities Grid -->
+            <div id="allCitiesGrid" class="city-grid hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // Questions
+        const questions = [
+            {
+                text: "周末的早晨，你更倾向于如何度过？",
+                options: [
+                    { text: "早起去健身房或晨跑，保持自律", type: "ambition" },
+                    { text: "睡到自然醒，享受慵懒时光", type: "relax" },
+                    { text: "约朋友 brunch 或逛街", type: "social" },
+                    { text: "宅家看书、追剧或做手工", type: "artistic" }
+                ]
+            },
+            {
+                text: "选择居住地时，你最看重什么？",
+                options: [
+                    { text: "职业发展空间和机会", type: "ambition" },
+                    { text: "生活节奏慢，压力小", type: "relax" },
+                    { text: "社交圈丰富，娱乐活动多", type: "social" },
+                    { text: "文化底蕴和艺术氛围", type: "artistic" }
+                ]
+            },
+            {
+                text: "你理想中的美食体验是？",
+                options: [
+                    { text: "高端餐厅或网红打卡地", type: "refined" },
+                    { text: "街头巷尾的地道小吃", type: "relax" },
+                    { text: "和朋友一起热闹聚餐", type: "social" },
+                    { text: "精致私房菜或特色料理", type: "artistic" }
+                ]
+            },
+            {
+                text: "面对工作压力，你通常会？",
+                options: [
+                    { text: "迎难而上，把它当作成长机会", type: "ambition" },
+                    { text: "适当放松，不让自己太累", type: "relax" },
+                    { text: "找朋友倾诉或一起放松", type: "social" },
+                    { text: "独自消化，通过爱好调节", type: "artistic" }
+                ]
+            },
+            {
+                text: "你更喜欢哪种城市景观？",
+                options: [
+                    { text: "摩天大楼和现代化天际线", type: "ambition" },
+                    { text: "公园绿地和自然风光", type: "relax" },
+                    { text: "繁华商圈和热闹街区", type: "social" },
+                    { text: "历史建筑和文化街区", type: "artistic" }
+                ]
+            },
+            {
+                text: "闲暇时间，你最想做什么？",
+                options: [
+                    { text: "学习新技能或提升自我", type: "ambition" },
+                    { text: "喝茶、散步、放空自己", type: "relax" },
+                    { text: "参加聚会或社交活动", type: "social" },
+                    { text: "看展、听音乐会或创作", type: "artistic" }
+                ]
+            },
+            {
+                text: "你心目中的理想住所是？",
+                options: [
+                    { text: "市中心高档公寓，交通便利", type: "ambition" },
+                    { text: "郊区或海边，安静舒适", type: "relax" },
+                    { text: "热闹街区，楼下就是商圈", type: "social" },
+                    { text: "有特色的小巷或老建筑区", type: "artistic" }
+                ]
+            },
+            {
+                text: "旅行时，你更喜欢哪种体验？",
+                options: [
+                    { text: "打卡地标，高效游览", type: "ambition" },
+                    { text: "随性漫步，享受当下", type: "relax" },
+                    { text: "结识新朋友，体验当地生活", type: "social" },
+                    { text: "深度探索文化和历史", type: "artistic" }
+                ]
+            },
+            {
+                text: "你对气候的偏好是？",
+                options: [
+                    { text: "四季分明，有明确季节感", type: "ambition" },
+                    { text: "温暖湿润，不冷不热", type: "relax" },
+                    { text: "无所谓，适应能力强", type: "social" },
+                    { text: "有特色，如江南烟雨或海滨风情", type: "artistic" }
+                ]
+            },
+            {
+                text: "如果可以选择，你希望自己的生活状态是？",
+                options: [
+                    { text: "忙碌但充实，不断突破自我", type: "ambition" },
+                    { text: "悠闲自在，享受慢生活", type: "relax" },
+                    { text: "丰富多彩，充满社交和娱乐", type: "social" },
+                    { text: "有品质有格调，追求精神满足", type: "artistic" }
+                ]
+            }
+        ];
+
+        // Cities Database
+        const cities = {
+            "北京": {
+                tags: ["奋斗型", "文化型", "野心型"],
+                features: "快节奏、历史厚重、大气磅礴、充满机遇",
+                reasons: "你追求事业成功，渴望在更大的舞台上施展才华。北京作为政治文化中心，汇聚了全国最优质的资源和机会。这里有深厚的历史文化底蕴，也有激烈的竞争和无限可能。",
+                icon: "🏛️"
+            },
+            "上海": {
+                tags: ["精致型", "独立型", "时尚型"],
+                features: "梧桐巷的浪漫、精致独立、步履生风、国际化",
+                reasons: "你注重生活品质，追求精致与独立。上海的梧桐区、咖啡馆文化和国际化氛围，完美契合你对生活的期待。这里既有现代都市的繁华，也有小资情调的浪漫。",
+                icon: "🌆"
+            },
+            "广州": {
+                tags: ["社交型", "奋斗型", "躺平型"],
+                features: "务实包容、美食天堂、温暖湿润、生活气息浓厚",
+                reasons: "你既能在事业上拼搏，也懂得享受生活。广州的务实包容、丰富美食和温暖气候，让你可以在奋斗与生活之间找到完美平衡。",
+                icon: "🍜"
+            },
+            "杭州": {
+                tags: ["文艺型", "精致型", "自然型"],
+                features: "诗意江南、科技创新、西湖美景、互联网氛围",
+                reasons: "你向往诗意与科技的完美融合。杭州既有西湖的温婉柔美，又有互联网产业的蓬勃活力。在这里，你可以一边欣赏江南美景，一边追逐科技梦想。",
+                icon: "🌸"
+            },
+            "成都": {
+                tags: ["巴适型", "悠闲型", "美食型"],
+                features: "巴适午后、生活松弛、火锅飘香、熊猫故乡",
+                reasons: "你懂得生活，追求松弛感。成都的'巴适'文化、丰富美食和悠闲节奏，让你可以放下焦虑，真正享受生活的每一刻。",
+                icon: "🐼"
+            },
+            "大理": {
+                tags: ["自由型", "散漫型", "文艺型"],
+                features: "洱海边的自由、山海相伴、温柔度日、文艺聚集地",
+                reasons: "你向往自由，渴望逃离束缚。大理的洱海、苍山和慢节奏生活，是追求心灵自由的理想之地。在这里，时间仿佛静止，只有山海与你相伴。",
+                icon: "🌊"
+            },
+            "青岛": {
+                tags: ["自然型", "社交型", "休闲型"],
+                features: "海滨风情、啤酒之城、红瓦绿树、碧海蓝天",
+                reasons: "你喜欢海滨城市的浪漫与休闲。青岛的红瓦绿树、碧海蓝天，加上独特的啤酒文化，让你可以在海边畅饮，享受悠闲时光。",
+                icon: "🍺"
+            },
+            "南京": {
+                tags: ["文艺型", "文化型", "精致型"],
+                features: "六朝古都、梧桐树下、秦淮河畔、历史与现代交融",
+                reasons: "你热爱历史文化，追求精神富足。南京作为六朝古都，有着深厚的文化底蕴。梧桐大道、秦淮河畔，每一处都散发着历史的韵味。",
+                icon: "🏯"
+            },
+            "苏州": {
+                tags: ["精致型", "文化型", "温婉型"],
+                features: "江南水乡、园林城市、温婉精致、小桥流水",
+                reasons: "你追求精致与温婉的生活方式。苏州的园林、水乡和吴侬软语，完美诠释了江南的精致与优雅。在这里，生活如诗如画。",
+                icon: "🌿"
+            },
+            "厦门": {
+                tags: ["文艺型", "躺平型", "自然型"],
+                features: "海上花园、鼓浪屿、环岛路、文艺浪漫、慢生活",
+                reasons: "你向往文艺浪漫的慢生活。厦门的鼓浪屿、环岛路和温暖气候，是追求诗意生活的理想选择。在这里，每一天都是度假。",
+                icon: "🏝️"
+            },
+            "西安": {
+                tags: ["历史型", "文化型", "厚重型"],
+                features: "古都风情、历史文化底蕴、兵马俑、大唐不夜城",
+                reasons: "你对历史文化有着深厚的兴趣。西安作为十三朝古都，承载着中华文明的厚重。在这里，你可以穿越千年，感受历史的脉搏。",
+                icon: "🏺"
+            },
+            "武汉": {
+                tags: ["综合型", "活力型", "江湖型"],
+                features: "江城特色、九省通衢、热干面、樱花盛开",
+                reasons: "你性格多元，适应力强。武汉作为九省通衢，融合了南北文化，既有江湖气息，也有现代活力。在这里，你可以找到属于自己的位置。",
+                icon: "🌸"
+            },
+            "重庆": {
+                tags: ["山城型", "火锅型", "热情型"],
+                features: "立体魔幻、热情火辣、8D 城市、夜景迷人",
+                reasons: "你性格热情，喜欢挑战。重庆的山城地貌、火辣美食和独特文化，完美契合你的个性。在这座 8D 城市，每一天都充满惊喜。",
+                icon: "🌶️"
+            },
+            "大连": {
+                tags: ["自然型", "文艺型", "躺平型"],
+                features: "北方明珠、海滨风光、空气清新、浪漫之都",
+                reasons: "你喜欢海滨城市的清新与浪漫。大连的碧海蓝天、清新空气和宜人气候，是北方海滨城市的代表。在这里，你可以享受悠闲的海滨生活。",
+                icon: "⚓"
+            },
+            "昆明": {
+                tags: ["自然型", "宜居型", "悠闲型"],
+                features: "春城、四季如春、自然风光、鲜花盛开",
+                reasons: "你追求舒适宜居的生活环境。昆明的'春城'美誉、四季如春的气候和丰富自然风光，让你可以远离严寒酷暑，享受舒适生活。",
+                icon: "🌺"
+            },
+            "深圳": {
+                tags: ["奋斗型", "创新型", "年轻型"],
+                features: "科技创新、年轻活力、快节奏、机遇无限",
+                reasons: "你充满激情，渴望在科技前沿拼搏。深圳作为创新之都，汇聚了年轻人和无限机遇。在这里，梦想可以照进现实。",
+                icon: "🚀"
+            }
+        };
+
+        // State
+        let currentQuestion = 0;
+        let answers = [];
+
+        // Initialize
+        function init() {
+            answers = new Array(questions.length).fill(null);
+        }
+
+        // Start Test
+        function startTest() {
+            init();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('progressContainer').classList.remove('hidden');
+            document.getElementById('questionCard').classList.remove('hidden');
+            showQuestion(0);
+        }
+
+        // Show Question
+        function showQuestion(index) {
+            currentQuestion = index;
+            document.getElementById('questionNum').textContent = index + 1;
+            document.getElementById('questionText').textContent = questions[index].text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            questions[index].options.forEach((option, i) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option' + (answers[index] === option.type ? ' selected' : '');
+                optionEl.innerHTML = `
+                    <div class="option-letter">${letters[i]}</div>
+                    <div class="option-text">${option.text}</div>
+                `;
+                optionEl.onclick = () => selectOption(option.type);
+                optionsContainer.appendChild(optionEl);
+            });
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        // Select Option
+        function selectOption(type) {
+            answers[currentQuestion] = type;
+            showQuestion(currentQuestion);
+        }
+
+        // Update Progress
+        function updateProgress() {
+            const answered = answers.filter(a => a !== null).length;
+            const percent = Math.round((answered / questions.length) * 100);
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // Update Buttons
+        function updateButtons() {
+            document.getElementById('nextBtn').disabled = answers[currentQuestion] === null;
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('nextBtn').textContent = '查看结果';
+            } else {
+                document.getElementById('nextBtn').textContent = '下一题';
+            }
+        }
+
+        // Next Question
+        function nextQuestion() {
+            if (answers[currentQuestion] === null) return;
+            
+            if (currentQuestion < questions.length - 1) {
+                showQuestion(currentQuestion + 1);
+            } else {
+                showResult();
+            }
+        }
+
+        // Previous Question
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                showQuestion(currentQuestion - 1);
+            }
+        }
+
+        // Calculate Result
+        function calculateResult() {
+            const typeCount = {
+                ambition: 0,
+                relax: 0,
+                social: 0,
+                artistic: 0,
+                refined: 0
+            };
+            
+            answers.forEach(type => {
+                if (type) typeCount[type]++;
+            });
+            
+            // Determine personality profile
+            const sortedTypes = Object.entries(typeCount).sort((a, b) => b[1] - a[1]);
+            const primaryType = sortedTypes[0][0];
+            
+            // Match city based on personality
+            const cityMapping = {
+                ambition: ["北京", "深圳", "上海", "广州"],
+                relax: ["成都", "大理", "昆明", "厦门"],
+                social: ["广州", "重庆", "青岛", "武汉"],
+                artistic: ["杭州", "苏州", "南京", "厦门"],
+                refined: ["上海", "杭州", "苏州", "南京"]
+            };
+            
+            const matchedCities = cityMapping[primaryType] || ["广州"];
+            const resultCity = matchedCities[Math.floor(Math.random() * matchedCities.length)];
+            
+            // Calculate match percentage (80-100%)
+            const baseMatch = 80;
+            const bonus = Math.floor(Math.random() * 21);
+            const matchPercent = baseMatch + bonus;
+            
+            return {
+                city: resultCity,
+                match: matchPercent,
+                ...cities[resultCity]
+            };
+        }
+
+        // Show Result
+        function showResult() {
+            const result = calculateResult();
+            
+            document.getElementById('questionCard').classList.add('hidden');
+            document.getElementById('progressContainer').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            
+            document.getElementById('resultCity').textContent = result.city;
+            document.getElementById('resultMatch').textContent = result.match + '%';
+            
+            // Tags
+            const tagsContainer = document.getElementById('resultTags');
+            tagsContainer.innerHTML = '';
+            result.tags.forEach((tag, i) => {
+                const tagClass = i === 0 ? 'tag-type' : (i === 1 ? 'tag-style' : 'tag-feature');
+                const tagEl = document.createElement('span');
+                tagEl.className = 'tag ' + tagClass;
+                tagEl.textContent = tag;
+                tagsContainer.appendChild(tagEl);
+            });
+            
+            document.getElementById('resultFeatures').textContent = result.features;
+            document.getElementById('resultReason').textContent = result.reasons;
+            
+            // Confetti
+            createConfetti();
+        }
+
+        // Create Confetti
+        function createConfetti() {
+            const colors = ['#81c784', '#64b5f6', '#9575cd', '#ffb74d', '#f06292'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // Restart Test
+        function restartTest() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('allCitiesGrid').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            init();
+        }
+
+        // View All Cities
+        function viewAllCities() {
+            const grid = document.getElementById('allCitiesGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(cities).forEach(([name, data]) => {
+                const item = document.createElement('div');
+                item.className = 'city-item';
+                item.innerHTML = `
+                    <div class="city-item-icon">${data.icon}</div>
+                    <div class="city-item-name">${name}</div>
+                    <div class="city-item-tags">${data.tags.join(' · ')}</div>
+                `;
+                item.onclick = () => showCityDetail(name, data);
+                grid.appendChild(item);
+            });
+            
+            grid.classList.remove('hidden');
+            grid.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Show City Detail
+        function showCityDetail(name, data) {
+            document.getElementById('resultCity').textContent = name;
+            document.getElementById('resultMatch').textContent = '探索中...';
+            
+            const tagsContainer = document.getElementById('resultTags');
+            tagsContainer.innerHTML = '';
+            data.tags.forEach((tag, i) => {
+                const tagClass = i === 0 ? 'tag-type' : (i === 1 ? 'tag-style' : 'tag-feature');
+                const tagEl = document.createElement('span');
+                tagEl.className = 'tag ' + tagClass;
+                tagEl.textContent = tag;
+                tagsContainer.appendChild(tagEl);
+            });
+            
+            document.getElementById('resultFeatures').textContent = data.features;
+            document.getElementById('resultReason').textContent = data.reasons;
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
